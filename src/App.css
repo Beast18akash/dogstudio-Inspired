@@ -134,7 +134,7 @@ width:10rem;
       display: flex;
       gap:4rem;
       opacity: 0.3;
-      padding-block: 2rem;
+      margin-block: 2rem;
 
 
 
@@ -176,7 +176,44 @@ main:has(#section-2 .title:hover) #canvas-elem::after{
     top:o;
     left:0;
     opacity: 0;
+    transition: all 0.3s linear;
   }
 
 
+}
+
+
+main:has(#section-2 .title[img-title="tomorrowland"]:hover) .images #tomorrowland {
+  opacity: 1;
+  background-color: rgb(4, 7, 24);
+} 
+
+main:has(#section-2 .title[img-title="navy-pier"]:hover) .images #navy-pier {
+  opacity: 1;
+  background-color: rgb(4, 7, 24);
+}
+
+main:has(#section-2 .title[img-title="msi-chicago"]:hover) .images #msi-chicago {
+  opacity: 1;
+  background-color: rgb(4, 7, 24);
+}
+
+main:has(#section-2 .title[img-title="louises-phone"]:hover) .images #louises-phone {
+  opacity: 1;
+  background-color: rgb(4, 7, 24);
+}
+
+main:has(#section-2 .title[img-title="kikk-festival"]:hover) .images #kikk-festival {
+  opacity: 1;
+  background-color: rgba(1, 15, 92,0.679);
+}
+
+main:has(#section-2 .title[img-title="kennedy-center"]:hover) .images #kennedy-center {
+  opacity: 1;
+  background-color: rgb(4, 7, 24);
+}
+
+main:has(#section-2 .title[img-title="royal-opera"]:hover) .images #royal-opera {
+  opacity: 1;
+  background-color: rgb(176, 4, 4);
 }

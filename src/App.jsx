@@ -10,13 +10,13 @@ function App() {
       <main>
 
 <div className='images'>
-  <img src='/tommorowland.png'  alt=""/>
-   <img src='/navy-pier.png'  alt=""/>
-    <img src='/msi-chicago'  alt=""/>
-     <img src='/phone.png'  alt=""/>
-      <img src='/kikk.png'  alt=""/>
-       <img src='/kennedy.png'  alt=""/>
-        <img src='/opera.png'  alt=""/>
+  <img id="tomorrowland" src='/tommorowland.png'  alt="Tomorrowland"/>
+  <img id="navy-pier" src='/navy-pier.png'  alt="Navy Pier"/>
+  <img id="msi-chicago" src='/msi-chicago.png'  alt="MSI Chicago"/>
+  <img id="louises-phone" src='/phone.png'  alt="Louise's Phone"/>
+  <img id="kikk-festival" src='/kikk.png'  alt="KIKK Festival"/>
+  <img id="kennedy-center" src='/kennedy.png'  alt="The Kennedy Center"/>
+  <img id="royal-opera" src='/opera.png'  alt="Royal Opera Of Wallonia"/>
 </div>
 
         <Canvas 
@@ -81,34 +81,34 @@ function App() {
         </section>
         <section id="section-2">
         <div className='titles'>
-          <div className='title'>
+          <div className='title' img-title="tomorrowland">
             <small> 2020-ONGOING</small>
             <h1>TomorrowLand</h1>
           </div>
-            <div className='title'>
-        <small> 2018-Today</small>
+          <div className='title' img-title="navy-pier">
+            <small> 2018-Today</small>
             <h1>Navy Pier</h1>
-            </div>
-              <div className='title'>
-                <small> 2015-Today</small>
+          </div>
+          <div className='title' img-title="msi-chicago">
+            <small> 2015-Today</small>
             <h1>MSI Chicago</h1>
-              </div>
-                 <div className='title'>
-                <small> 2016</small>
+          </div>
+          <div className='title' img-title="louises-phone">
+            <small> 2016</small>
             <h1>This Was louises Phone</h1>
-              </div>
-                 <div className='title'>
-                <small> 2012-TODAY</small>
+          </div>
+          <div className='title' img-title="kikk-festival">
+            <small> 2012-TODAY</small>
             <h1>KIKK Festival</h1>
-              </div>
-                 <div className='title'>
-                <small> 2017</small>
+          </div>
+          <div className='title' img-title="kennedy-center">
+            <small> 2017</small>
             <h1>The Kenndy Center</h1>
-              </div>
-                 <div className='title'>
-                <small> 2016-ONGOING</small>
+          </div>
+          <div className='title' img-title="royal-opera">
+            <small> 2016-ONGOING</small>
             <h1>Royal Opera Of Wallonia</h1>
-              </div>
+          </div>
         </div>
 
         </section>
