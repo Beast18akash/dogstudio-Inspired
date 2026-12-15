@@ -22,7 +22,7 @@ body,
   top:0;
   left: 0;
   z-index: -1;
-  background-image: url(/public/background-l.png);
+  background-image: url(/background-l.png);
   background-repeat: no-repeat;
   background-size: cover;
   transition: all 0.3s linear;
@@ -173,7 +173,7 @@ main:has(#section-2 .title:hover) #canvas-elem::after{
     width:100%;
     object-fit: cover;
     position:absolute;
-    top:o;
+    top:0;
     left:0;
     opacity: 0;
     transition: all 0.3s linear;

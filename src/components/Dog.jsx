@@ -156,108 +156,43 @@ tl
     }
 )
 
-useEffect(()=>{
+useEffect(() => {
+    const listeners = []
+    const addListener = (selector, eventName, handler) => {
+        const element = document.querySelector(selector)
+        element.addEventListener(eventName, handler)
+        listeners.push(() => element.removeEventListener(eventName, handler))
+    }
 
-    document.querySelector(`.title[img-title="tomorrowland"]`).addEventListener("mouseenter",()=>{
-        material.current.uMatcap1.value = mat19
-        gsap.to(material.current.uProgress,{
-            value:0.0,
-            duration:1,
-            onComplete: ()=>{
+    const changeMatcap = (matcap, duration) => {
+        material.current.uMatcap1.value = matcap
+        gsap.to(material.current.uProgress, {
+            value: 0.0,
+            duration,
+            onComplete: () => {
                 material.current.uMatcap2.value = material.current.uMatcap1.value
-                materialEmissive.currentuProgress.value = 1.0
+                material.current.uProgress.value = 1.0
             }
         })
+    }
 
-        
-    })
-       document.querySelector(`.title[img-title="navy-pier"]`).addEventListener("mouseenter",()=>{
-        material.current.uMatcap1.value = mat8
-        gsap.to(material.current.uProgress,{
-            value:0.0,
-            duration:1,
-            onComplete: ()=>{
-                material.current.uMatcap2.value = material.current.uMatcap1.value
-                materialEmissive.currentuProgress.value = 1.0
-            }
-        })
+    const titleMatcaps = [
+        ["tomorrowland", mat19],
+        ["navy-pier", mat8],
+        ["msi-chicago", mat9],
+        ["louises-phone", mat12],
+        ["kikk-festival", mat10],
+        ["kennedy-center", mat8],
+        ["royal-opera", mat13]
+    ]
 
-        
+    titleMatcaps.forEach(([title, matcap]) => {
+        addListener(`.title[img-title="${title}"]`, "mouseenter", () => changeMatcap(matcap, 1))
     })
+    addListener(".titles", "mouseleave", () => changeMatcap(mat2, 0.3))
 
-    document.querySelector(`.title[img-title="msi-chicago"]`).addEventListener("mouseenter",()=>{
-        material.current.uMatcap1.value = mat9
-        gsap.to(material.current.uProgress,{
-            value:0.0,
-            duration:1,
-            onComplete: ()=>{
-                material.current.uMatcap2.value = material.current.uMatcap1.value
-                materialEmissive.currentuProgress.value = 1.0
-            }
-        }) 
-    })
-
-    
-    document.querySelector(`.title[img-title="louises-phone"]`).addEventListener("mouseenter",()=>{
-        material.current.uMatcap1.value = mat12
-        gsap.to(material.current.uProgress,{
-            value:0.0,
-            duration:1,
-            onComplete: ()=>{
-                material.current.uMatcap2.value = material.current.uMatcap1.value
-                materialEmissive.currentuProgress.value = 1.0
-            }
-        }) 
-    })
-     document.querySelector(`.title[img-title="kikk-festival"]`).addEventListener("mouseenter",()=>{
-        material.current.uMatcap1.value = mat10
-        gsap.to(material.current.uProgress,{
-            value:0.0,
-            duration:1,
-            onComplete: ()=>{
-                material.current.uMatcap2.value = material.current.uMatcap1.value
-                materialEmissive.currentuProgress.value = 1.0
-            }
-        }) 
-    })
-
-     document.querySelector(`.title[img-title="kennedy-center"]`).addEventListener("mouseenter",()=>{
-        material.current.uMatcap1.value = mat8
-        gsap.to(material.current.uProgress,{
-            value:0.0,
-            duration:1,
-            onComplete: ()=>{
-                material.current.uMatcap2.value = material.current.uMatcap1.value
-                materialEmissive.currentuProgress.value = 1.0
-            }
-        }) 
-    })
-
-     document.querySelector(`.title[img-title="royal-opera"]`).addEventListener("mouseenter",()=>{
-        material.current.uMatcap1.value = mat13
-        gsap.to(material.current.uProgress,{
-            value:0.0,
-            duration:1,
-            onComplete: ()=>{
-                material.current.uMatcap2.value = material.current.uMatcap1.value
-                materialEmissive.currentuProgress.value = 1.0
-            }
-        }) 
-    })
-
-    
-document.querySelector(`.titles`).addEventListener("mouseleave",()=>{
-     material.current.uMatcap1.value = mat2
-        gsap.to(material.current.uProgress,{
-            value:0.0,
-            duration:1,
-            onComplete: ()=>{
-                material.current.uMatcap2.value = material.current.uMatcap1.value
-                materialEmissive.currentuProgress.value = 1.0
-            }
-        }) 
-    })
-})
+    return () => listeners.forEach(removeListener => removeListener())
+}, [mat2, mat8, mat9, mat10, mat12, mat13, mat19])
 
 
 
