@@ -13,6 +13,28 @@ body,
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif
 }
 
+.loading-screen {
+  align-items: center;
+  background-color: black;
+  display: flex;
+  height: 100vh;
+  inset: 0;
+  justify-content: center;
+  opacity: 1;
+  position: fixed;
+  transition: opacity 500ms ease;
+  width: 100%;
+  z-index: 9999;
+}
+
+.loading-screen--hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-screen__text {
+  color: whitesmoke;
+}
 
 #canvas-elem::after{
   content: "";

@@ -1,9 +1,7 @@
-import { OrbitControls, useGLTF, useTexture, useAnimations, useProgress } from "@react-three/drei";
+import { useGLTF, useTexture, useAnimations } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three"
-import { texture } from "three/tsl";
 import { useEffect ,useRef} from "react";
-import { use } from "react";
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -15,7 +13,7 @@ gsap.registerPlugin(useGSAP)
 const Dog = () => {
     const model = useGLTF("/models/dog.drc.glb")
 
-    useThree(({ camera, scene, gl }) => {
+    useThree(({ camera, gl }) => {
         camera.position.z = 0.7
         gl.toneMapping = THREE.ReinhardToneMapping
         gl.outputColorSpace = THREE.SRGBColorSpace
@@ -28,7 +26,7 @@ const Dog = () => {
         actions["Take 001"].play()
     }, [actions])
 
-    const [normalMap, mat2, mat1, mat3, mat4, mat5, mat6, mat7, mat8, mat9, mat10, mat11, mat12, mat13, mat14, mat15, mat16, mat17, mat18, mat19, mat20, matSample] = (useTexture([
+    const textures = useTexture([
         "/dog_normals.jpg",
         "/matcap/mat-2.png",
         "/matcap/mat-1.png",
@@ -51,13 +49,19 @@ const Dog = () => {
         "/matcap/mat-19.png",
         "/matcap/mat-20.png",
         "/matcap/sample.png",
-    ])).map(texture => {
+    ]).map(texture => {
         texture.flipY= false
         texture.colorSpace = THREE.SRGBColorSpace
         return texture
     })
-
-    const matcaps = [ mat1, mat2, mat3, mat4, mat5, mat6, mat7, mat8, mat9, mat10, mat11, mat12, mat13, mat14, mat15, mat16, mat17, mat18, mat19, mat20, matSample ]
+    const normalMap = textures[0]
+    const mat2 = textures[1]
+    const mat8 = textures[8]
+    const mat9 = textures[9]
+    const mat10 = textures[10]
+    const mat12 = textures[12]
+    const mat13 = textures[13]
+    const mat19 = textures[19]
 
 
     const [branchMap, branchNormalMap] = (useTexture(["/branches_diffuse.jpeg", "/branches_normals.jpeg"])).map(texture => {
@@ -200,7 +204,6 @@ useEffect(() => {
         <>
             <primitive object={model.scene} position={[0.2, -0.5, 0]} rotation={[0, Math.PI / 3.2, 0]} />
             <directionalLight position={[0, 5, 5]} color={0xffffff} intensity={10} />
-            {/* <OrbitControls /> */}
         </>
     )
 

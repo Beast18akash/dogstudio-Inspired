@@ -1,6 +1,7 @@
 import './App.css'
 import { Canvas } from '@react-three/fiber'
 import Dog from './components/Dog'
+import LoadingScreen from './components/LoadingScreen'
 
 
 function App() {
@@ -28,6 +29,7 @@ function App() {
         }}>
           <Dog />
         </Canvas>
+        <LoadingScreen />
         <section id="section-1">
           <nav>
             <div className='nav-elem'>
