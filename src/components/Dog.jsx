@@ -1,7 +1,7 @@
 import { useGLTF, useTexture, useAnimations } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three"
-import { useEffect ,useRef} from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -26,45 +26,23 @@ const Dog = () => {
         actions["Take 001"].play()
     }, [actions])
 
-    const textures = useTexture([
+    const [normalMap, mat2, mat8, mat9, mat10, mat12, mat13, mat19] = useTexture([
         "/dog_normals.jpg",
         "/matcap/mat-2.png",
-        "/matcap/mat-1.png",
-        "/matcap/mat-3.png",
-        "/matcap/mat-4.png",
-        "/matcap/mat-5.png",
-        "/matcap/mat-6.png",
-        "/matcap/mat-7.png",
         "/matcap/mat-8.png",
         "/matcap/mat-9.png",
         "/matcap/mat-10.png",
-        "/matcap/mat-11.png",
         "/matcap/mat-12.png",
         "/matcap/mat-13.png",
-        "/matcap/mat-14.png",
-        "/matcap/mat-15.png",
-        "/matcap/mat-16.png",
-        "/matcap/mat-17.png",
-        "/matcap/mat-18.png",
         "/matcap/mat-19.png",
-        "/matcap/mat-20.png",
-        "/matcap/sample.png",
     ]).map(texture => {
         texture.flipY= false
         texture.colorSpace = THREE.SRGBColorSpace
         return texture
     })
-    const normalMap = textures[0]
-    const mat2 = textures[1]
-    const mat8 = textures[8]
-    const mat9 = textures[9]
-    const mat10 = textures[10]
-    const mat12 = textures[12]
-    const mat13 = textures[13]
-    const mat19 = textures[19]
 
 
-    const [branchMap, branchNormalMap] = (useTexture(["/branches_diffuse.jpeg", "/branches_normals.jpeg"])).map(texture => {
+    const [branchMap, branchNormalMap] = (useTexture(["/branches_diffuse.webp", "/branches_normals.jpeg"])).map(texture => {
         texture.colorSpace = THREE.SRGBColorSpace
         return texture
     })
@@ -73,17 +51,6 @@ const material = useRef({
      uMatcap1: {value : mat2},
      uMatcap2: {value: mat19},
      uProgress : {value:0.0} 
-    })
-
-    const dogMaterial = new THREE.MeshMatcapMaterial({
-        normalMap: normalMap,
-        matcap: mat2
-    })
-    dogMaterial.onBeforeCompile = onBeforeCompile
-
-    const branchMaterial = new THREE.MeshMatcapMaterial({
-        normalMap: branchMap,
-        matcap: branchNormalMap
     })
 
   function onBeforeCompile(shader) {
@@ -118,16 +85,29 @@ const material = useRef({
         )
     }  
     
-    dogMaterial.onBeforeCompile = onBeforeCompile
+    const dogMaterial = useMemo(() => {
+        const matcapMaterial = new THREE.MeshMatcapMaterial({
+            normalMap,
+            matcap: mat2
+        })
+        matcapMaterial.onBeforeCompile = onBeforeCompile
+        return matcapMaterial
+    }, [normalMap, mat2])
 
+    const branchMaterial = useMemo(() => new THREE.MeshMatcapMaterial({
+        normalMap: branchMap,
+        matcap: branchNormalMap
+    }), [branchMap, branchNormalMap])
 
-    model.scene.traverse((Child) => {
-        if (Child.name.includes("DOG")) {
-            Child.material = dogMaterial
-        } else {
-            Child.material = branchMaterial
-        }
-    })
+    useLayoutEffect(() => {
+        model.scene.traverse((Child) => {
+            if (Child.name.includes("DOG")) {
+                Child.material = dogMaterial
+            } else {
+                Child.material = branchMaterial
+            }
+        })
+    }, [model.scene, dogMaterial, branchMaterial])
 
     const dogModel = useRef(model)
 

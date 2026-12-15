@@ -11,13 +11,13 @@ function App() {
       <main>
 
 <div className='images'>
-  <img id="tomorrowland" src='/tommorowland.png'  alt="Tomorrowland"/>
-  <img id="navy-pier" src='/navy-pier.png'  alt="Navy Pier"/>
-  <img id="msi-chicago" src='/msi-chicago.png'  alt="MSI Chicago"/>
-  <img id="louises-phone" src='/phone.png'  alt="Louise's Phone"/>
-  <img id="kikk-festival" src='/kikk.png'  alt="KIKK Festival"/>
-  <img id="kennedy-center" src='/kennedy.png'  alt="The Kennedy Center"/>
-  <img id="royal-opera" src='/opera.png'  alt="Royal Opera Of Wallonia"/>
+  <img id="tomorrowland" src='/tommorowland.webp'  alt="Tomorrowland"/>
+  <img id="navy-pier" src='/navy-pier.webp'  alt="Navy Pier"/>
+  <img id="msi-chicago" src='/msi-chicago.webp'  alt="MSI Chicago"/>
+  <img id="louises-phone" src='/phone.webp'  alt="Louise's Phone"/>
+  <img id="kikk-festival" src='/kikk.webp'  alt="KIKK Festival"/>
+  <img id="kennedy-center" src='/kennedy.webp'  alt="The Kennedy Center"/>
+  <img id="royal-opera" src='/opera.webp'  alt="Royal Opera Of Wallonia"/>
 </div>
 
         <Canvas 
