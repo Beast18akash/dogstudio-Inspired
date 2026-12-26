@@ -1,7 +1,7 @@
-import { useGLTF, useTexture, useAnimations } from "@react-three/drei";
-import { useThree } from "@react-three/fiber";
+import { useGLTF, useTexture, useAnimations, Sparkles } from "@react-three/drei";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three"
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -10,8 +10,35 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger)
 gsap.registerPlugin(useGSAP)
 
-const Dog = () => {
+const DEFAULT_SPARKLE_COLOR = "#b8d4ff"
+
+const Dog = ({ activeProjectId = null }) => {
     const model = useGLTF("/models/dog.drc.glb")
+    const cursorGroupRef = useRef(null)
+    const sparklesRef = useRef(null)
+    const mouseRef = useRef({ x: 0, y: 0 })
+    const targetSparkleColorRef = useRef(new THREE.Color(DEFAULT_SPARKLE_COLOR))
+    const currentSparkleColorRef = useRef(new THREE.Color(DEFAULT_SPARKLE_COLOR))
+    const activeProjectIdRef = useRef(activeProjectId)
+    const applyMatcapRef = useRef(null)
+    const [reducedMotion, setReducedMotion] = useState(
+        () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+    const reducedMotionRef = useRef(reducedMotion)
+
+    useEffect(() => {
+        const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
+        const handleChange = (event) => {
+            setReducedMotion(event.matches)
+            reducedMotionRef.current = event.matches
+            if (event.matches) {
+                mouseRef.current.x = 0
+                mouseRef.current.y = 0
+            }
+        }
+        mediaQuery.addEventListener("change", handleChange)
+        return () => mediaQuery.removeEventListener("change", handleChange)
+    }, [])
 
     useThree(({ camera, gl }) => {
         camera.position.z = 0.7
@@ -35,15 +62,17 @@ const Dog = () => {
         "/matcap/mat-12.png",
         "/matcap/mat-13.png",
         "/matcap/mat-19.png",
-    ]).map(texture => {
-        texture.flipY= false
-        texture.colorSpace = THREE.SRGBColorSpace
+    ]).map((texture, index) => {
+        texture.flipY = false
+        texture.colorSpace = index === 0 ? THREE.NoColorSpace : THREE.SRGBColorSpace
+        texture.needsUpdate = true
         return texture
     })
 
 
-    const [branchMap, branchNormalMap] = (useTexture(["/branches_diffuse.webp", "/branches_normals.jpeg"])).map(texture => {
-        texture.colorSpace = THREE.SRGBColorSpace
+    const [branchMap, branchNormalMap] = (useTexture(["/branches_diffuse.webp", "/branches_normals.jpeg"])).map((texture, index) => {
+        texture.colorSpace = index === 0 ? THREE.SRGBColorSpace : THREE.NoColorSpace
+        texture.needsUpdate = true
         return texture
     })
 
@@ -94,9 +123,10 @@ const material = useRef({
         return matcapMaterial
     }, [normalMap, mat2])
 
-    const branchMaterial = useMemo(() => new THREE.MeshMatcapMaterial({
-        normalMap: branchMap,
-        matcap: branchNormalMap
+    const branchMaterial = useMemo(() => new THREE.MeshStandardMaterial({
+        map: branchMap,
+        normalMap: branchNormalMap,
+        roughness: 0.9
     }), [branchMap, branchNormalMap])
 
     useLayoutEffect(() => {
@@ -110,6 +140,75 @@ const material = useRef({
     }, [model.scene, dogMaterial, branchMaterial])
 
     const dogModel = useRef(model)
+
+    useEffect(() => {
+        if (reducedMotion || !window.matchMedia("(pointer: fine)").matches) {
+            return
+        }
+
+        const handleMouseMove = (event) => {
+            mouseRef.current.x = (event.clientX / window.innerWidth) * 2 - 1
+            mouseRef.current.y = -(event.clientY / window.innerHeight) * 2 + 1
+        }
+
+        const handleMouseLeave = () => {
+            mouseRef.current.x = 0
+            mouseRef.current.y = 0
+        }
+
+        window.addEventListener("mousemove", handleMouseMove, { passive: true })
+        document.documentElement.addEventListener("mouseleave", handleMouseLeave)
+
+        return () => {
+            window.removeEventListener("mousemove", handleMouseMove)
+            document.documentElement.removeEventListener("mouseleave", handleMouseLeave)
+        }
+    }, [reducedMotion])
+
+    useFrame((state) => {
+        if (reducedMotionRef.current) {
+            return
+        }
+
+        const { x, y } = mouseRef.current
+
+        if (cursorGroupRef.current) {
+            cursorGroupRef.current.rotation.y = THREE.MathUtils.lerp(
+                cursorGroupRef.current.rotation.y,
+                x * 0.16,
+                0.05
+            )
+            cursorGroupRef.current.rotation.x = THREE.MathUtils.lerp(
+                cursorGroupRef.current.rotation.x,
+                -y * 0.09,
+                0.05
+            )
+        }
+
+        state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, x * 0.08, 0.05)
+        state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, y * 0.05, 0.05)
+
+        const colorAttr = sparklesRef.current?.geometry?.attributes?.color
+        if (colorAttr) {
+            const current = currentSparkleColorRef.current
+            const target = targetSparkleColorRef.current
+            const diff =
+                Math.abs(current.r - target.r) +
+                Math.abs(current.g - target.g) +
+                Math.abs(current.b - target.b)
+
+            if (diff > 0.002) {
+                current.lerp(target, 0.05)
+                const arr = colorAttr.array
+                for (let i = 0; i < arr.length; i += 3) {
+                    arr[i] = current.r
+                    arr[i + 1] = current.g
+                    arr[i + 2] = current.b
+                }
+                colorAttr.needsUpdate = true
+            }
+        }
+    })
 
 useGSAP ( ()=>{
     const tl = gsap.timeline({
@@ -144,12 +243,22 @@ useEffect(() => {
     const listeners = []
     const addListener = (selector, eventName, handler) => {
         const element = document.querySelector(selector)
+        if (!element) {
+            return
+        }
         element.addEventListener(eventName, handler)
         listeners.push(() => element.removeEventListener(eventName, handler))
     }
 
     const changeMatcap = (matcap, duration) => {
+        gsap.killTweensOf(material.current.uProgress)
         material.current.uMatcap1.value = matcap
+        if (reducedMotionRef.current || duration === 0) {
+            material.current.uMatcap2.value = matcap
+            material.current.uProgress.value = 1.0
+            return
+        }
+        material.current.uProgress.value = 1.0
         gsap.to(material.current.uProgress, {
             value: 0.0,
             duration,
@@ -161,29 +270,77 @@ useEffect(() => {
     }
 
     const titleMatcaps = [
-        ["tomorrowland", mat19],
-        ["navy-pier", mat8],
-        ["msi-chicago", mat9],
-        ["louises-phone", mat12],
-        ["kikk-festival", mat10],
-        ["kennedy-center", mat8],
-        ["royal-opera", mat13]
+        ["tomorrowland", mat19, "#f3c95b"],
+        ["navy-pier", mat8, "#56bfd8"],
+        ["msi-chicago", mat9, "#6b8ef0"],
+        ["louises-phone", mat12, "#6a93df"],
+        ["kikk-festival", mat10, "#526bff"],
+        ["kennedy-center", mat8, "#56bfd8"],
+        ["royal-opera", mat13, "#d4be8e"]
     ]
 
-    titleMatcaps.forEach(([title, matcap]) => {
-        addListener(`.title[img-title="${title}"]`, "mouseenter", () => changeMatcap(matcap, 1))
-    })
-    addListener(".titles", "mouseleave", () => changeMatcap(mat2, 0.3))
+    const matcapMap = new Map(titleMatcaps.map(([title, matcap, sparkleHex]) => [title, { matcap, sparkleHex }]))
 
-    return () => listeners.forEach(removeListener => removeListener())
+    applyMatcapRef.current = (projectId) => {
+        if (projectId && matcapMap.has(projectId)) {
+            const { matcap, sparkleHex } = matcapMap.get(projectId)
+            targetSparkleColorRef.current.set(sparkleHex)
+            changeMatcap(matcap, 0.8)
+        } else {
+            targetSparkleColorRef.current.set(DEFAULT_SPARKLE_COLOR)
+            changeMatcap(mat2, 0.3)
+        }
+    }
+
+    titleMatcaps.forEach(([title, matcap, sparkleHex]) => {
+        addListener(`.title[img-title="${title}"]`, "mouseenter", () => {
+            targetSparkleColorRef.current.set(sparkleHex)
+            changeMatcap(matcap, 1)
+        })
+    })
+    addListener(".titles", "mouseleave", () => {
+        if (activeProjectIdRef.current && matcapMap.has(activeProjectIdRef.current)) {
+            const { matcap, sparkleHex } = matcapMap.get(activeProjectIdRef.current)
+            targetSparkleColorRef.current.set(sparkleHex)
+            changeMatcap(matcap, 0.5)
+            return
+        }
+        targetSparkleColorRef.current.set(DEFAULT_SPARKLE_COLOR)
+        changeMatcap(mat2, 0.3)
+    })
+
+    return () => {
+        applyMatcapRef.current = null
+        gsap.killTweensOf(material.current.uProgress)
+        listeners.forEach(removeListener => removeListener())
+    }
 }, [mat2, mat8, mat9, mat10, mat12, mat13, mat19])
+
+    useEffect(() => {
+        activeProjectIdRef.current = activeProjectId
+        applyMatcapRef.current?.(activeProjectId)
+    }, [activeProjectId])
 
 
 
     return (
         <>
-            <primitive object={model.scene} position={[0.2, -0.5, 0]} rotation={[0, Math.PI / 3.2, 0]} />
-            <directionalLight position={[0, 5, 5]} color={0xffffff} intensity={10} />
+            <group ref={cursorGroupRef}>
+                <primitive object={model.scene} position={[0.2, -0.5, 0]} rotation={[0, Math.PI / 3.2, 0]} />
+            </group>
+            {!reducedMotion && (
+                <Sparkles
+                    ref={sparklesRef}
+                    count={60}
+                    scale={[3.2, 2.2, 1.8]}
+                    size={1.4}
+                    speed={0.25}
+                    opacity={0.45}
+                    color={DEFAULT_SPARKLE_COLOR}
+                />
+            )}
+            <ambientLight intensity={0.45} />
+            <directionalLight position={[0, 5, 5]} color={0xffffff} intensity={2.5} />
         </>
     )
 

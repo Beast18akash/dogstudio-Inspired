@@ -1,39 +1,191 @@
+import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import { Canvas } from '@react-three/fiber'
 import Dog from './components/Dog'
 import LoadingScreen from './components/LoadingScreen'
+import CustomCursor from './components/CustomCursor'
 
+const PROJECTS = [
+  {
+    id: 'tomorrowland',
+    year: '2020-ONGOING',
+    title: 'Tomorrowland',
+    image: '/tommorowland.webp',
+    description:
+      'An immersive digital festival universe uniting real-time 3D storytelling, spatial soundscapes, and global audiences online. Built to translate the spectacle of the main stage into an interactive browser experience.',
+    tags: ['Interactive 3D', 'WebGL', 'Creative Direction'],
+  },
+  {
+    id: 'navy-pier',
+    year: '2018-Today',
+    title: 'Navy Pier',
+    image: '/navy-pier.webp',
+    description:
+      "A vibrant editorial platform showcasing Chicago's iconic lakefront landmark with fluid motion and atmospheric photography. Engineered for fast discovery across events, dining, and seasonal attractions.",
+    tags: ['Art Direction', 'Motion Design', 'Frontend'],
+  },
+  {
+    id: 'msi-chicago',
+    year: '2015-Today',
+    title: 'MSI Chicago',
+    image: '/msi-chicago.webp',
+    description:
+      "A curiosity-driven digital experience celebrating science, innovation, and hands-on exhibits at the Museum of Science and Industry. Layered typography and kinetic transitions invite visitors to explore before stepping inside.",
+    tags: ['UX Strategy', 'GSAP', 'Design System'],
+  },
+  {
+    id: 'louises-phone',
+    year: '2016',
+    title: "This Was Louise's Phone",
+    image: '/phone.webp',
+    description:
+      'An intimate interactive narrative reconstructed through messages, photos, and memories left inside a lost smartphone. Paced like a short film to balance emotional storytelling with tactile micro-interactions.',
+    tags: ['Storytelling', 'Interaction Design', 'Audio'],
+  },
+  {
+    id: 'kikk-festival',
+    year: '2012-TODAY',
+    title: 'KIKK Festival',
+    image: '/kikk.webp',
+    description:
+      'An annual digital identity crafted for the international festival of digital and creative cultures in Namur. Expressive color palettes and playful geometry reinvent the platform with every edition.',
+    tags: ['Brand Identity', 'Web Design', 'Creative Dev'],
+  },
+  {
+    id: 'kennedy-center',
+    year: '2017',
+    title: 'The Kennedy Center',
+    image: '/kennedy.webp',
+    description:
+      'A refined cultural showcase honoring performing arts, symphonies, and live theater in Washington, D.C. Clean editorial pacing lets archival imagery and event schedules take center stage.',
+    tags: ['Editorial UI', 'Typography', 'Accessibility'],
+  },
+  {
+    id: 'royal-opera',
+    year: '2016-ONGOING',
+    title: 'Royal Opera Of Wallonia',
+    image: '/opera.webp',
+    description:
+      'A dramatic digital stage pairing bold crimson accents with cinematic production photography for the historic opera house. Designed to make exploring seasons and booking seats effortless on every device.',
+    tags: ['Visual Design', 'Three.js', 'Performance'],
+  },
+]
+
+const MENU_LINKS = [
+  { label: 'Home', target: '#section-1' },
+  { label: 'Selected Work', target: '#section-2' },
+  { label: 'Contact', target: '#section-3' },
+]
 
 function App() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [selectedProject, setSelectedProject] = useState(null)
+  const progressBarRef = useRef(null)
+
+  const scrollToSection = (selector) => {
+    setIsMenuOpen(false)
+    const target = document.querySelector(selector)
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }
+
+  useEffect(() => {
+    let rafId = 0
+
+    const updateProgress = () => {
+      rafId = 0
+      const scrollTop = window.scrollY
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+      const progress = maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${progress})`
+      }
+    }
+
+    const handleScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateProgress)
+      }
+    }
+
+    updateProgress()
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    window.addEventListener('resize', handleScroll, { passive: true })
+
+    return () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId)
+      }
+      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('resize', handleScroll)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!isMenuOpen && !selectedProject) {
+      return
+    }
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        if (isMenuOpen) {
+          setIsMenuOpen(false)
+        } else if (selectedProject) {
+          setSelectedProject(null)
+        }
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isMenuOpen, selectedProject])
 
   return (
     <>
-      <main>
+      <div className="scroll-progress" aria-hidden="true">
+        <div ref={progressBarRef} className="scroll-progress__bar" />
+      </div>
 
-<div className='images'>
-  <img id="tomorrowland" src='/tommorowland.webp'  alt="Tomorrowland"/>
-  <img id="navy-pier" src='/navy-pier.webp'  alt="Navy Pier"/>
-  <img id="msi-chicago" src='/msi-chicago.webp'  alt="MSI Chicago"/>
-  <img id="louises-phone" src='/phone.webp'  alt="Louise's Phone"/>
-  <img id="kikk-festival" src='/kikk.webp'  alt="KIKK Festival"/>
-  <img id="kennedy-center" src='/kennedy.webp'  alt="The Kennedy Center"/>
-  <img id="royal-opera" src='/opera.webp'  alt="Royal Opera Of Wallonia"/>
-</div>
+      <CustomCursor />
 
-        <Canvas 
-         id ="canvas-elem"
-        style={{
-          width: '100vw',
-          height: '100vh',
-          position: 'fixed',
-        }}>
-          <Dog />
+      <main data-active-project={selectedProject?.id || ''}>
+        <div className='images'>
+          {PROJECTS.map((project) => (
+            <img
+              key={project.id}
+              id={project.id}
+              src={project.image}
+              alt={project.title}
+            />
+          ))}
+        </div>
+
+        <Canvas
+          id="canvas-elem"
+          style={{
+            width: '100%',
+            height: '100dvh',
+            position: 'fixed',
+            inset: 0,
+            zIndex: 1,
+            pointerEvents: 'none',
+          }}
+        >
+          <Dog activeProjectId={selectedProject?.id ?? null} />
         </Canvas>
         <LoadingScreen />
+
         <section id="section-1">
           <nav>
             <div className='nav-elem'>
-              <svg xmlns="http://www.w3.org/2000/svg"  fill="white" viewBox="0 0 401.23099 116.838">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="white" viewBox="0 0 401.23099 116.838">
                 <path d="M97.9212,84.4793c0-13.21301-7.2132-23.3924-25.54961-23.3924h-19.6172v46.7851h19.6172c18.3364,0,25.54961-10.1797,25.54961-23.3927Zm-13.3478,0c0,9.2356-5.1908,12.6737-12.404,12.6737h-6.6739v-25.3474h6.6739c7.2132,0,12.404,3.4381,12.404,12.6737Z"></path>
                 <path d="M100.972,107.872h37.078v-10.6516h-24.33701v-8.0222h21.37v-10.112h-21.37v-7.348h23.73v-10.6513h-36.47099v46.7851Z"></path>
                 <path d="M181.211,77.3335c0-11.7973-7.55-16.2466-19.28-16.2466h-20.29199v46.7851h12.741v-14.2919h7.55099c11.73,0,19.28-4.4493,19.28-16.2466Zm-13.213,0c0,4.5841-2.157,6.47169-7.34801,6.47169h-6.26999v-12.9434h6.26999c5.19101,0,7.34801,1.8876,7.34801,6.4717Z"></path>
@@ -51,13 +203,26 @@ function App() {
                 <path d="M30.4351,61.1758h-10.4155L0,116.838H10.3479L30.4351,61.1758Z"></path>
               </svg>
             </div>
-            <div className='nav-elem'>
-             <i className="ri-arrow-right-s-line"></i> Show Reel
-            </div>
-              <div className='nav-elem'>
-                <i className="ri-menu-3-line"></i>
-              </div>
+            <button
+              type='button'
+              className='nav-elem nav-btn'
+              data-cursor='Explore'
+              onClick={() => scrollToSection('#section-2')}
+            >
+              <i className="ri-arrow-right-s-line"></i> Show Reel
+            </button>
+            <button
+              type='button'
+              className='nav-elem nav-btn'
+              aria-label='Open menu'
+              aria-expanded={isMenuOpen}
+              data-cursor='Menu'
+              onClick={() => setIsMenuOpen(true)}
+            >
+              <i className="ri-menu-3-line"></i>
+            </button>
           </nav>
+
           <div className='middle'>
             <div className='left'>
               <h1>We <br/>Make<br/>Great<br/> Products</h1>
@@ -66,9 +231,7 @@ function App() {
           </div>
 
           <div className='bottom'>
-            <div className='left'>
-
-            </div>
+            <div className='left'></div>
             <div className='right'>
               <p>
                 Dogstudio is a multidisciplinary<br/>
@@ -77,45 +240,171 @@ function App() {
               </p>
             </div>
           </div>
-          <div className="first-line">
-          </div>
+          <div className="first-line"></div>
           <div className='second-line'></div>
         </section>
-        <section id="section-2">
-        <div className='titles'>
-          <div className='title' img-title="tomorrowland">
-            <small> 2020-ONGOING</small>
-            <h1>TomorrowLand</h1>
-          </div>
-          <div className='title' img-title="navy-pier">
-            <small> 2018-Today</small>
-            <h1>Navy Pier</h1>
-          </div>
-          <div className='title' img-title="msi-chicago">
-            <small> 2015-Today</small>
-            <h1>MSI Chicago</h1>
-          </div>
-          <div className='title' img-title="louises-phone">
-            <small> 2016</small>
-            <h1>This Was louises Phone</h1>
-          </div>
-          <div className='title' img-title="kikk-festival">
-            <small> 2012-TODAY</small>
-            <h1>KIKK Festival</h1>
-          </div>
-          <div className='title' img-title="kennedy-center">
-            <small> 2017</small>
-            <h1>The Kenndy Center</h1>
-          </div>
-          <div className='title' img-title="royal-opera">
-            <small> 2016-ONGOING</small>
-            <h1>Royal Opera Of Wallonia</h1>
-          </div>
-        </div>
 
+        <section id="section-2">
+          <div className='titles'>
+            {PROJECTS.map((project) => (
+              <div
+                key={project.id}
+                className={`title${selectedProject?.id === project.id ? ' title--selected' : ''}`}
+                img-title={project.id}
+                role='button'
+                tabIndex={0}
+                onClick={() => setSelectedProject(project)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    setSelectedProject(project)
+                  }
+                }}
+              >
+                <small>{project.year}</small>
+                <h1>{project.title}</h1>
+              </div>
+            ))}
+          </div>
         </section>
-        <section id="section-3"></section>
+
+        <section id="section-3">
+          <div className='closing-cta'>
+            <p className='closing-cta__eyebrow'>Have a project in mind?</p>
+            <h2 className='closing-cta__headline'>
+              Let&apos;s make something unforgettable.
+            </h2>
+            <div className='closing-cta__actions'>
+              <a
+                className='cta-pill cta-pill--primary'
+                href='mailto:hello@example.com'
+                data-cursor='Say Hi'
+              >
+                Get in Touch <span aria-hidden='true'>&rarr;</span>
+              </a>
+              <button
+                type='button'
+                className='cta-pill cta-pill--secondary'
+                data-cursor='Top'
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              >
+                Back to Top <span aria-hidden='true'>&uarr;</span>
+              </button>
+            </div>
+          </div>
+
+          <footer className='site-footer'>
+            <p className='site-footer__credit'>
+              &copy; 2026 &middot; Built with React, Three.js &amp; GSAP
+            </p>
+            <nav className='site-footer__links' aria-label='Footer'>
+              <a
+                href='https://github.com'
+                target='_blank'
+                rel='noreferrer'
+                data-cursor='Open'
+              >
+                GitHub
+              </a>
+              <a
+                href='https://linkedin.com'
+                target='_blank'
+                rel='noreferrer'
+                data-cursor='Open'
+              >
+                LinkedIn
+              </a>
+              <a
+                href='mailto:hello@example.com'
+                data-cursor='Email'
+              >
+                Email
+              </a>
+            </nav>
+            <p className='site-footer__note'>Not affiliated with Dogstudio.</p>
+          </footer>
+        </section>
       </main>
+
+      {isMenuOpen && (
+        <div
+          className='menu-overlay'
+          role='dialog'
+          aria-modal='true'
+          aria-label='Site navigation'
+        >
+          <div className='menu-overlay__top'>
+            <span className='menu-overlay__brand'>Navigation</span>
+            <button
+              type='button'
+              className='menu-overlay__close'
+              aria-label='Close menu'
+              data-cursor='Close'
+              onClick={() => setIsMenuOpen(false)}
+            >
+              <i className='ri-close-line'></i>
+            </button>
+          </div>
+          <nav className='menu-overlay__nav' aria-label='Overlay navigation'>
+            {MENU_LINKS.map((item, idx) => (
+              <button
+                key={item.target}
+                type='button'
+                className='menu-overlay__link'
+                data-cursor='Go'
+                onClick={() => scrollToSection(item.target)}
+              >
+                <span className='menu-overlay__index'>0{idx + 1}</span>
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </nav>
+        </div>
+      )}
+
+      {selectedProject && (
+        <>
+          <div
+            className='project-drawer-backdrop'
+            aria-hidden='true'
+            onClick={() => setSelectedProject(null)}
+          />
+          <aside
+            className='project-drawer'
+            role='dialog'
+            aria-modal='true'
+            aria-label={`${selectedProject.title} case study`}
+          >
+            <div>
+              <div className='project-drawer__header'>
+                <span className='project-drawer__year'>{selectedProject.year}</span>
+                <button
+                  type='button'
+                  className='project-drawer__close'
+                  aria-label='Close case study'
+                  data-cursor='Close'
+                  onClick={() => setSelectedProject(null)}
+                >
+                  <i className='ri-close-line'></i>
+                </button>
+              </div>
+              <h2 className='project-drawer__title'>{selectedProject.title}</h2>
+              <div className='project-drawer__media'>
+                <img src={selectedProject.image} alt={selectedProject.title} />
+              </div>
+              <p className='project-drawer__description'>{selectedProject.description}</p>
+            </div>
+
+            <div className='project-drawer__tags' aria-label='Project roles and technologies'>
+              {selectedProject.tags.map((tag) => (
+                <span key={tag} className='project-drawer__tag'>
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </aside>
+        </>
+      )}
     </>
   )
 }
